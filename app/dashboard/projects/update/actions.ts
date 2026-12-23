@@ -35,6 +35,25 @@ export async function releaseInstalment(formData: FormData) {
   const releaseDate = String(formData.get("release_date") || "");
   const notes = String(formData.get("notes") || "").trim() || null;
 
+  const { data: project, error: projectError } = await supabase
+    .from("projects")
+    .select("fiscal_year")
+    .eq("id", projectId)
+    .single();
+
+  if (projectError) {
+    redirect("/dashboard/projects/update/" + projectId + "?error=" + encodeURIComponent(projectError.message));
+  }
+
+  if (!project?.fiscal_year) {
+    redirect(
+      "/dashboard/projects/update/" +
+        projectId +
+        "?error=" +
+        encodeURIComponent("Set the project's fiscal year before releasing an instalment.")
+    );
+  }
+
   const { error } = await supabase.rpc("release_project_instalment", {
     p_project_id: projectId,
     p_instalment_number: instalmentNumber,
