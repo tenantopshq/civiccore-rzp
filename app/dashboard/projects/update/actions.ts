@@ -227,3 +227,20 @@ export async function completeProject(formData: FormData) {
   revalidatePath("/dashboard/projects/" + projectId);
   redirect("/dashboard/projects/" + projectId);
 }
+
+export async function updateCoordinates(formData: FormData) {
+ const supabase = await createClient();
+ const id = String(formData.get("project_id") || "");
+ const lat = String(formData.get("latitude") || "").trim();
+ const lon = String(formData.get("longitude") || "").trim();
+ const a = lat ? Number(lat) : null;
+ const b = lon ? Number(lon) : null;
+ const url = "/dashboard/projects/update/" + id;
+ if ((a === null) !== (b === null) || (a !== null && (!Number.isFinite(a) || a < -90 || a > 90)) || (b !== null && (!Number.isFinite(b) || b < -180 || b > 180))) redirect(url + "?error=" + encodeURIComponent("Enter valid latitude and longitude together, or leave both blank."));
+ const {error} = await supabase.rpc("update_project_coordinates",{p_project_id:id,p_latitude:a,p_longitude:b});
+ if(error) redirect(url+"?error="+encodeURIComponent(error.message));
+ revalidatePath("/dashboard/projects/map");
+ revalidatePath("/dashboard/projects/"+id);
+ revalidatePath(url);
+ redirect(url+"?updated=coordinates");
+}
