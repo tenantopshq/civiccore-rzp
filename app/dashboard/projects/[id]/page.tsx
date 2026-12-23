@@ -1,4 +1,5 @@
 import Link from "next/link";
+import PrintProjectButton from "@/components/reports/print-project-button";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
@@ -27,10 +28,19 @@ export default async function ProjectDetailPage({
   const released = (instalments || []).reduce((sum, item) => sum + Number(item.amount), 0);
 
   return (
-    <div>
+    <div className="project-print-area">
+      <div className="no-print flex flex-wrap items-center justify-between gap-3">
       <Link href="/dashboard/projects" className="text-sm font-semibold text-blue-700 hover:underline">
         ← Back to Projects
       </Link>
+      <PrintProjectButton />
+      </div>
+      <div className="print-only hidden text-center border-b border-slate-400 pb-4">
+        <h1 className="text-2xl font-bold">রাজশাহী জেলা পরিষদ</h1>
+        <p className="font-bold">Rajshahi Zila Parishad</p>
+        <p>Development Project Report · প্রকল্পের বিস্তারিত প্রতিবেদন</p>
+        <p className="text-xs">Generated: {new Date().toLocaleDateString("en-GB", { timeZone: "Asia/Dhaka" })}</p>
+      </div>
 
       <div className="mt-4">
         <div className="flex flex-wrap items-center gap-3">
@@ -56,7 +66,7 @@ export default async function ProjectDetailPage({
             <Info label="Fiscal Year" value={project.fiscal_year || "—"} />
             <Info label="Start Date" value={project.start_date || "—"} />
             <Info label="Expected Completion" value={project.expected_completion_date || "—"} />
-            <div className="md:col-span-2"><Info label="Description" value={project.description} /></div>
+            <div className="md:col-span-2"><Info label="Description" value={project.description || "—"} /></div>
           </div>
 
           <div className="mt-7">
@@ -101,7 +111,7 @@ export default async function ProjectDetailPage({
               <div key={item.id} className="rounded-xl border border-slate-100 p-4">
                 <div className="flex justify-between text-sm">
                   <span>{item.previous_percentage}% → <strong>{item.new_percentage}%</strong></span>
-                  <span className="text-slate-400">{new Date(item.created_at).toLocaleDateString()}</span>
+                  <span className="text-slate-400">{new Date(item.created_at).toLocaleDateString("en-GB", { timeZone: "Asia/Dhaka" })}</span>
                 </div>
                 {item.notes && <p className="mt-2 text-sm text-slate-600">{item.notes}</p>}
               </div>
@@ -123,6 +133,12 @@ export default async function ProjectDetailPage({
             )) : <p className="text-sm text-slate-500">No inspection reports yet.</p>}
           </div>
         </section>
+      </div>
+      <div className="print-only hidden mt-10">
+        <div className="grid grid-cols-3 gap-8 text-center text-xs">
+          {["Prepared By", "Verified By", "Approved By"].map(label => <div key={label} className="border-t border-slate-500 pt-2">{label}</div>)}
+        </div>
+        <p className="mt-6 border-t pt-2 text-center text-xs">System-generated report · Powered by CivicCore</p>
       </div>
     </div>
   );
