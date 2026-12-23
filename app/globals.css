@@ -14,3 +14,46 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 button, input, textarea, select { font: inherit; }
+
+
+@media print {
+  body {
+    background: white !important;
+  }
+
+  aside,
+  header,
+  .no-print {
+    display: none !important;
+  }
+
+  .ml-64 {
+    margin-left: 0 !important;
+  }
+
+  main {
+    padding: 0 !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .report-print-area {
+    width: 100% !important;
+  }
+
+  .report-print-area section,
+  .report-print-area > div {
+    break-inside: avoid;
+  }
+
+  table {
+    font-size: 9pt !important;
+  }
+
+  @page {
+    size: A4 landscape;
+    margin: 10mm;
+  }
+}
