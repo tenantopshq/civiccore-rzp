@@ -20,9 +20,9 @@ export default async function ProjectsPage() {
           <h1 className="text-2xl font-bold text-slate-900">All Projects</h1>
           <p className="mt-1 text-sm text-slate-500">সকল PIC ও দরপত্র প্রকল্প</p>
         </div>
-        <Link href="/dashboard/projects/add" className="inline-flex w-fit rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-800">
+        <div className="flex flex-wrap gap-2"><Link href="/dashboard/projects/map" className="rounded-xl border border-blue-700 px-4 py-2.5 text-sm font-semibold text-blue-700">Project Intelligence Map</Link><Link href="/dashboard/projects/add" className="inline-flex w-fit rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-800">
           Add Project
-        </Link>
+        </Link></div>
       </div>
 
       {error || metadata.error ? (
