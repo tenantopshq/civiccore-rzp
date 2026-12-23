@@ -25,6 +25,11 @@ export default async function ProjectDetailPage({
     supabase.from("inspection_reports").select("*").eq("project_id", id).order("inspection_date", { ascending: false }),
   ]);
 
+  const applicationResult = project.application_id
+    ? await supabase.from("applications").select("application_number,applicant_name,phone,email,nid,address,application_type,requested_amount").eq("id", project.application_id).maybeSingle()
+    : null;
+  const applicant = applicationResult?.data;
+
   const released = (instalments || []).reduce((sum, item) => sum + Number(item.amount), 0);
 
   return (
@@ -57,6 +62,22 @@ export default async function ProjectDetailPage({
         <Card label="Remaining Amount" value={"৳" + (Number(project.approved_amount) - released).toLocaleString("en-BD")} />
         <Card label="Physical Progress" value={project.progress_percentage + "%"} />
       </div>
+
+      <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <h2 className="font-bold text-slate-900">Applicant Details · আবেদনকারীর তথ্য</h2>
+        {applicant ? (
+          <div className="mt-4 grid gap-4 md:grid-cols-2">
+            <Info label="Application ID · আবেদন নম্বর" value={applicant.application_number || "—"} />
+            <Info label="Applicant · আবেদনকারী" value={applicant.applicant_name || "—"} />
+            <Info label="Phone · ফোন" value={applicant.phone || "—"} />
+            <Info label="Email · ইমেইল" value={applicant.email || "—"} />
+            <Info label="NID · জাতীয় পরিচয়পত্র" value={applicant.nid || "—"} />
+            <Info label="Application Type · আবেদনের ধরন" value={applicant.application_type || "—"} />
+            <Info label="Requested Amount · প্রার্থিত অর্থ" value={"৳" + Number(applicant.requested_amount || 0).toLocaleString("en-BD")} />
+            <div className="md:col-span-2"><Info label="Address · ঠিকানা" value={applicant.address || "—"} /></div>
+          </div>
+        ) : <p className="mt-3 text-sm text-slate-500">{project.application_id ? "Linked applicant details unavailable." : "No linked application recorded for this project."}</p>}
+      </section>
 
       <div className="mt-6 grid gap-6 xl:grid-cols-3">
         <section className="xl:col-span-2 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
