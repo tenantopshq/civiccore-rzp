@@ -82,6 +82,33 @@ export async function addInspection(formData: FormData) {
   const progressPercentageRaw = String(formData.get("progress_percentage") || "").trim();
   const progressPercentage = progressPercentageRaw ? Number(progressPercentageRaw) : null;
 
+  const photos = formData
+    .getAll("photos")
+    .filter((item): item is File => item instanceof File && item.size > 0);
+
+  const allowedTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
+  const maxFileSize = 10 * 1024 * 1024;
+
+  for (const photo of photos) {
+    if (!allowedTypes.has(photo.type)) {
+      redirect(
+        "/dashboard/projects/update/" +
+          projectId +
+          "?error=" +
+          encodeURIComponent("Inspection photos must be JPG, PNG or WebP.")
+      );
+    }
+
+    if (photo.size > maxFileSize) {
+      redirect(
+        "/dashboard/projects/update/" +
+          projectId +
+          "?error=" +
+          encodeURIComponent("Each inspection photo must be 10 MB or smaller.")
+      );
+    }
+  }
+
   const { data: report, error } = await supabase
     .from("inspection_reports")
     .insert({
@@ -95,22 +122,52 @@ export async function addInspection(formData: FormData) {
     .single();
 
   if (error) {
-    redirect("/dashboard/projects/update/" + projectId + "?error=" + encodeURIComponent(error.message));
+    redirect(
+      "/dashboard/projects/update/" +
+        projectId +
+        "?error=" +
+        encodeURIComponent("Could not save inspection report: " + error.message)
+    );
   }
 
-  const photos = formData.getAll("photos").filter((item): item is File => item instanceof File && item.size > 0);
+  const uploadedPaths: string[] = [];
 
   for (const photo of photos) {
     const safeName = photo.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-    const path = projectId + "/" + report.id + "/" + crypto.randomUUID() + "-" + safeName;
+    const path =
+      projectId +
+      "/" +
+      report.id +
+      "/" +
+      crypto.randomUUID() +
+      "-" +
+      safeName;
 
     const { error: uploadError } = await supabase.storage
       .from("project-inspections")
-      .upload(path, photo, { upsert: false });
+      .upload(path, photo, {
+        upsert: false,
+        contentType: photo.type,
+      });
 
     if (uploadError) {
-      redirect("/dashboard/projects/update/" + projectId + "?error=" + encodeURIComponent(uploadError.message));
+      if (uploadedPaths.length) {
+        await supabase.storage.from("project-inspections").remove(uploadedPaths);
+      }
+      await supabase.from("inspection_reports").delete().eq("id", report.id);
+
+      redirect(
+        "/dashboard/projects/update/" +
+          projectId +
+          "?error=" +
+          encodeURIComponent(
+            "Photo upload failed. Check the project-inspections storage bucket and admin storage policies. " +
+              uploadError.message
+          )
+      );
     }
+
+    uploadedPaths.push(path);
 
     const { error: photoRowError } = await supabase
       .from("inspection_photos")
@@ -120,7 +177,17 @@ export async function addInspection(formData: FormData) {
       });
 
     if (photoRowError) {
-      redirect("/dashboard/projects/update/" + projectId + "?error=" + encodeURIComponent(photoRowError.message));
+      await supabase.storage.from("project-inspections").remove(uploadedPaths);
+      await supabase.from("inspection_reports").delete().eq("id", report.id);
+
+      redirect(
+        "/dashboard/projects/update/" +
+          projectId +
+          "?error=" +
+          encodeURIComponent(
+            "Photo metadata could not be saved: " + photoRowError.message
+          )
+      );
     }
   }
 
