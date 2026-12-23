@@ -106,7 +106,7 @@ export default async function ApplicationDetailPage({
 
                   <div>
                     <label className="mb-2 block text-sm font-medium text-slate-700">Fiscal Year · অর্থবছর</label>
-                    <input name="fiscal_year" placeholder="2026-2027" className="w-full rounded-xl border border-slate-300 px-4 py-3" />
+                    <input name="fiscal_year" required placeholder="2026-2027" className="w-full rounded-xl border border-slate-300 px-4 py-3" />
                   </div>
 
                   <div>
