@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import {
+  updateCoordinates,
   addInspection,
   completeProject,
   releaseInstalment,
@@ -100,6 +101,17 @@ export default async function ProjectUpdatePage({
         <Card label="Progress" value={project.progress_percentage + "%"} />
       </div>
 
+      <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-6">
+        <h2 className="text-lg font-bold">Project Location · প্রকল্পের অবস্থান</h2>
+        <p className="mt-1 text-sm text-slate-500">Enter coordinates from your map or GPS. Leave both blank to remove the pin.</p>
+        <form action={updateCoordinates} className="mt-4 grid gap-4 md:grid-cols-3 md:items-end">
+          <input type="hidden" name="project_id" value={project.id}/>
+          <label className="text-sm font-medium">Latitude<input name="latitude" type="number" step="any" min="-90" max="90" defaultValue={project.latitude ?? ""} placeholder="24.3745" className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3"/></label>
+          <label className="text-sm font-medium">Longitude<input name="longitude" type="number" step="any" min="-180" max="180" defaultValue={project.longitude ?? ""} placeholder="88.6042" className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3"/></label>
+          <button className="rounded-xl bg-blue-700 px-5 py-3 font-semibold text-white">Save Location</button>
+        </form>
+        <Link href="/dashboard/projects/map" className="mt-4 inline-block text-sm font-semibold text-blue-700">View Project Map →</Link>
+      </section>
       <div className="mt-6 grid gap-6 xl:grid-cols-2">
         <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
           <h2 className="text-lg font-bold text-slate-900">
