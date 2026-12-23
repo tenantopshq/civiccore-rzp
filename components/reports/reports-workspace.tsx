@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import ProjectSearch from "./project-search";
 import {
   Printer,
   Search,
@@ -285,20 +286,14 @@ export default function ReportsWorkspace({
 
         <div className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
           <div className="xl:col-span-2">
-            <Label>Keyword / Project ID / Location</Label>
-            <input
-              value={keyword}
-              onChange={(event) => setKeyword(event.target.value)}
-              placeholder="Search project title, ID or location"
-              className="w-full rounded-xl border border-slate-300 px-4 py-3"
-            />
+            <ProjectSearch value={keyword} onChange={setKeyword} options={filtered} />
           </div>
 
           <div>
             <Label>Fiscal Year</Label>
             <select
               value={fiscalYear}
-              onChange={(event) => setFiscalYear(event.target.value)}
+              onChange={(event) => { setFiscalYear(event.target.value); setKeyword(""); }}
               className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3"
             >
               <option value="ALL">All Fiscal Years</option>
@@ -314,7 +309,7 @@ export default function ReportsWorkspace({
             <Label>Project Type</Label>
             <select
               value={projectType}
-              onChange={(event) => setProjectType(event.target.value)}
+              onChange={(event) => { setProjectType(event.target.value); setKeyword(""); }}
               className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3"
             >
               <option value="ALL">All Types</option>
@@ -327,7 +322,7 @@ export default function ReportsWorkspace({
             <Label>Status</Label>
             <select
               value={status}
-              onChange={(event) => setStatus(event.target.value)}
+              onChange={(event) => { setStatus(event.target.value); setKeyword(""); }}
               className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3"
             >
               <option value="ALL">All Statuses</option>
@@ -342,7 +337,7 @@ export default function ReportsWorkspace({
             <Label>Progress</Label>
             <select
               value={progressBand}
-              onChange={(event) => setProgressBand(event.target.value)}
+              onChange={(event) => { setProgressBand(event.target.value); setKeyword(""); }}
               className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3"
             >
               <option value="ALL">All Progress</option>
@@ -359,7 +354,7 @@ export default function ReportsWorkspace({
             <input
               type="date"
               value={startFrom}
-              onChange={(event) => setStartFrom(event.target.value)}
+              onChange={(event) => { setStartFrom(event.target.value); setKeyword(""); }}
               className="w-full rounded-xl border border-slate-300 px-4 py-3"
             />
           </div>
@@ -369,7 +364,7 @@ export default function ReportsWorkspace({
             <input
               type="date"
               value={startTo}
-              onChange={(event) => setStartTo(event.target.value)}
+              onChange={(event) => { setStartTo(event.target.value); setKeyword(""); }}
               className="w-full rounded-xl border border-slate-300 px-4 py-3"
             />
           </div>
@@ -380,7 +375,7 @@ export default function ReportsWorkspace({
             <input
               type="checkbox"
               checked={delayedOnly}
-              onChange={(event) => setDelayedOnly(event.target.checked)}
+              onChange={(event) => { setDelayedOnly(event.target.checked); setKeyword(""); }}
               className="h-4 w-4"
             />
             Delayed projects only
