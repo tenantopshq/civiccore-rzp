@@ -56,6 +56,8 @@ export default function ReportsWorkspace({
   projects: Project[];
   budgets: Budget[];
 }) {
+  const presets = [["ALL","All Projects","সকল প্রকল্প"],["ONGOING","Ongoing Projects","চলমান প্রকল্প"],["COMPLETED","Completed Projects","সম্পন্ন প্রকল্প"],["DELAYED","Delayed Projects","বিলম্বিত প্রকল্প"],["BUDGET","Budget Utilization","বাজেট ব্যবহার"],["INSTALMENTS","Instalment Release Report","কিস্তি ছাড় প্রতিবেদন"],["TYPES","PIC / Tender Summary","প্রকল্প / দরপত্র"],["PIC","PIC Projects","প্রকল্প"],["TENDER","Tender Projects","দরপত্র"]];
+  const [report, setReport] = useState("ALL");
   const [keyword, setKeyword] = useState("");
   const [fiscalYear, setFiscalYear] = useState("ALL");
   const [projectType, setProjectType] = useState("ALL");
@@ -122,6 +124,7 @@ export default function ReportsWorkspace({
         (progressBand === "100" && p === 100);
 
       return (
+        (report !== "INSTALMENTS" || project.first_instalment_released || project.second_instalment_released) &&
         matchesKeyword &&
         matchesFiscalYear &&
         matchesType &&
@@ -134,6 +137,7 @@ export default function ReportsWorkspace({
     });
   }, [
     projects,
+    report,
     keyword,
     fiscalYear,
     projectType,
@@ -219,6 +223,7 @@ export default function ReportsWorkspace({
     : [];
 
   function resetFilters() {
+    setReport("ALL");
     setKeyword("");
     setFiscalYear("ALL");
     setProjectType("ALL");
@@ -228,6 +233,18 @@ export default function ReportsWorkspace({
     setStartFrom("");
     setStartTo("");
   }
+
+  function chooseReport(value: string) {
+    resetFilters();
+    setFiscalYear(fiscalYear);
+    setReport(value);
+    if (value === "ONGOING" || value === "COMPLETED") setStatus(value);
+    if (value === "DELAYED") setDelayedOnly(true);
+    if (value === "PIC" || value === "TENDER") setProjectType(value);
+    if (value === "BUDGET" && fiscalYear === "ALL" && budgets.length) setFiscalYear(budgets[0].fiscal_year);
+  }
+
+  const reportTitle = presets.find(p => p[0] === report)?.[1] || "Project Report";
 
   return (
     <div className="report-print-area">
@@ -249,6 +266,17 @@ export default function ReportsWorkspace({
         </button>
       </div>
 
+      <section className="no-print mb-6 rounded-2xl border border-slate-200 bg-white p-5">
+        <h2 className="font-bold text-slate-900">Quick Reports · দ্রুত প্রতিবেদন</h2>
+        <div className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+          {presets.map(([value, en, bn]) => (
+            <button key={value} type="button" aria-pressed={report === value} onClick={() => chooseReport(value)}
+              className={"rounded-xl border px-4 py-3 text-left text-sm " + (report === value ? "border-blue-700 bg-blue-50 text-blue-800" : "border-slate-200 hover:bg-slate-50")}>
+              <strong>{en}</strong><span className="block text-xs">{bn}</span>
+            </button>
+          ))}
+        </div>
+      </section>
       <section className="no-print rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
         <div className="flex items-center gap-2">
           <Search size={18} className="text-slate-400" />
@@ -373,7 +401,9 @@ export default function ReportsWorkspace({
         <h1 className="text-2xl font-bold">Rajshahi Zila Parishad</h1>
         <p className="mt-1">CivicCore — Development Projects & Monitoring</p>
         <p className="mt-1 text-sm">
-          Project Report {fiscalYear !== "ALL" ? "· Fiscal Year " + fiscalYear : ""}
+          {reportTitle} · {fiscalYear === "ALL" ? "All fiscal years" : fiscalYear} · Generated {today}
+        </p>
+        <p className="text-xs">Filters: {projectType} / {status} / Progress {progressBand}{delayedOnly ? " / Delayed only" : ""}{keyword ? " / Search: " + keyword : ""}{startFrom || startTo ? " / Start dates: " + (startFrom || "Any") + " to " + (startTo || "Any") : ""}
         </p>
       </div>
 
@@ -389,7 +419,7 @@ export default function ReportsWorkspace({
         <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
           <h2 className="font-bold text-slate-900">Budget Utilization</h2>
           <p className="mt-1 text-sm text-slate-500">
-            {selectedBudget?.fiscal_year || "No fiscal year selected"}
+            {selectedBudget?.fiscal_year || "No fiscal year selected"} · Full fiscal-year budget (not project filters)
           </p>
           <div className="mt-4 h-72">
             {budgetData.length ? (
@@ -497,7 +527,7 @@ export default function ReportsWorkspace({
       <section className="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div className="border-b border-slate-200 px-5 py-4">
           <h2 className="font-bold text-slate-900">
-            Project Report ({filtered.length})
+            {reportTitle} ({filtered.length})
           </h2>
         </div>
 
@@ -512,6 +542,7 @@ export default function ReportsWorkspace({
                 <th className="px-4 py-3">Location</th>
                 <th className="px-4 py-3">Approved</th>
                 <th className="px-4 py-3">Released</th>
+                {report === "INSTALMENTS" && <th className="px-4 py-3">Instalments released</th>}
                 <th className="px-4 py-3">Progress</th>
                 <th className="px-4 py-3">Status</th>
                 <th className="px-4 py-3">Expected Completion</th>
@@ -543,6 +574,7 @@ export default function ReportsWorkspace({
                     <td className="whitespace-nowrap px-4 py-3">
                       {money(project.released_amount)}
                     </td>
+                    {report === "INSTALMENTS" && <td className="px-4 py-3">{project.first_instalment_released ? "1st" : ""}{project.second_instalment_released ? " + 2nd" : ""}</td>}
                     <td className="px-4 py-3">
                       {project.progress_percentage}%
                     </td>
@@ -562,7 +594,7 @@ export default function ReportsWorkspace({
               {!filtered.length && (
                 <tr>
                   <td
-                    colSpan={10}
+                    colSpan={report === "INSTALMENTS" ? 11 : 10}
                     className="px-4 py-12 text-center text-slate-500"
                   >
                     No projects match the selected filters.
