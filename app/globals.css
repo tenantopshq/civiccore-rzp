@@ -57,3 +57,51 @@ button, input, textarea, select { font: inherit; }
     margin: 10mm;
   }
 }
+
+@page project-report {
+  size: A4 portrait;
+  margin: 12mm;
+}
+
+@media print {
+  .project-print-area {
+    page: project-report;
+    width: 100%;
+    font-size: 10pt;
+    color: #000;
+  }
+  .project-print-area .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .project-print-area .grid.grid-cols-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .project-print-area section {
+    grid-column: 1 / -1;
+    padding: 10px;
+    box-shadow: none;
+    overflow: visible;
+  }
+  .project-print-area .rounded-xl,
+  .project-print-area .rounded-2xl {
+    break-inside: avoid;
+    box-shadow: none;
+  }
+  .project-print-area section.rounded-2xl {
+    break-inside: auto;
+  }
+  .project-print-area h2 {
+    break-after: avoid;
+  }
+  .project-print-area p {
+    overflow-wrap: anywhere;
+  }
+  .project-print-area .print-only {
+    break-inside: avoid;
+  }
+  .project-print-area {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}
