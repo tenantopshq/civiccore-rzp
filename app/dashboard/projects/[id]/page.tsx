@@ -25,8 +25,8 @@ export default async function ProjectDetailPage({
     supabase.from("inspection_reports").select("*").eq("project_id", id).order("inspection_date", { ascending: false }),
   ]);
 
-  const applicationResult = project.application_id
-    ? await supabase.from("applications").select("application_number,applicant_name,phone,email,nid,address,application_type,requested_amount").eq("id", project.application_id).maybeSingle()
+  const applicationResult = project.source_application_id
+    ? await supabase.from("applications").select("application_number,applicant_name,phone,email,nid,address,application_type,requested_amount").eq("id", project.source_application_id).maybeSingle()
     : null;
   const applicant = applicationResult?.data;
 
@@ -76,7 +76,7 @@ export default async function ProjectDetailPage({
             <Info label="Requested Amount · প্রার্থিত অর্থ" value={"৳" + Number(applicant.requested_amount || 0).toLocaleString("en-BD")} />
             <div className="md:col-span-2"><Info label="Address · ঠিকানা" value={applicant.address || "—"} /></div>
           </div>
-        ) : <p className="mt-3 text-sm text-slate-500">{project.application_id ? "Linked applicant details unavailable." : "No linked application recorded for this project."}</p>}
+        ) : <p className="mt-3 text-sm text-slate-500">{project.source_application_id ? "Linked applicant details unavailable." : "No linked application recorded for this project."}</p>}
       </section>
 
       <div className="mt-6 grid gap-6 xl:grid-cols-3">
