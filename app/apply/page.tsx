@@ -13,7 +13,7 @@ export default async function ApplyPage({
       <div className="mx-auto max-w-4xl">
         <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
           <header className="flex flex-col items-start gap-4 bg-[#082B55] px-7 py-7 text-white sm:flex-row sm:items-center">
-            <RzpLogo className="h-24 w-auto rounded-xl bg-white p-1" />
+            <RzpLogo className="h-24 w-auto" />
             <div>
               <h1 className="text-3xl font-bold">CivicCore</h1>
               <p className="mt-1 text-blue-100">রাজশাহী জেলা পরিষদ · Rajshahi Zila Parishad</p>

@@ -4,7 +4,7 @@ import Image from "next/image";
 export default function RzpLogo({ className = "" }: { className?: string }) {
   return (
     <Image
-      src="/branding/rzp-logo.webp"
+      src="/branding/rzp-logo-clear.png"
       alt="Rajshahi Zila Parishad · রাজশাহী জেলা পরিষদ"
       width={200}
       height={225}

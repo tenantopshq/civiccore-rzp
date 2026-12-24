@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   title: "CivicCore | Rajshahi Zila Parishad",
   description: "Development Projects & Monitoring",
   icons: {
-    icon: [{ url: "/branding/rzp-icon.png", type: "image/png", sizes: "64x64" }],
+    icon: [{ url: "/branding/rzp-icon-clear.png", type: "image/png", sizes: "64x64" }],
   },
 };
 

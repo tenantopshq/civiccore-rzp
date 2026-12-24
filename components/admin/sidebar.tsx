@@ -34,7 +34,7 @@ export default function Sidebar() {
   return (
     <aside className="fixed inset-y-0 left-0 z-20 w-64 bg-[#082B55] text-white">
       <div className="flex items-center gap-3 border-b border-white/10 px-4 py-5">
-        <RzpLogo className="h-14 w-auto rounded-lg bg-white p-0.5" />
+        <RzpLogo className="h-14 w-auto" />
         <div className="min-w-0">
           <div className="text-2xl font-bold">CivicCore</div>
           <p className="mt-1 text-xs text-blue-200">
