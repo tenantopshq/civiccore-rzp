@@ -1,7 +1,8 @@
+import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
 import DashboardOverview from "@/components/dashboard/dashboard-overview";
 
-export default async function DashboardPage() {
+async function DashboardContent() {
   const supabase = await createClient();
 
   const [
@@ -31,5 +32,13 @@ export default async function DashboardPage() {
       completedProjects={completedProjectsResult.count || 0}
       pendingApplications={pendingApplicationsResult.count || 0}
     />
+  );
+}
+
+export default function DashboardPage() {
+  return (
+    <Suspense fallback={<div role="status" className="space-y-6" aria-busy="true"><p className="text-sm text-slate-500">Loading dashboard…</p><div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">{Array.from({ length: 8 }, (_, i) => <div key={i} className="h-28 animate-pulse rounded-2xl border border-slate-200 bg-white" />)}</div></div>}>
+      <DashboardContent />
+    </Suspense>
   );
 }
