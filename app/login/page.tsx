@@ -1,7 +1,8 @@
+import { Suspense } from "react";
 import RzpLogo from "@/components/branding/rzp-logo";
 import { login } from "./actions";
 
-export default async function LoginPage({
+async function LoginPageContent({
   searchParams,
 }: {
   searchParams: Promise<{ error?: string }>;
@@ -72,4 +73,8 @@ export default async function LoginPage({
       </section>
     </main>
   );
+}
+
+export default function LoginPage(props: Parameters<typeof LoginPageContent>[0] ) {
+  return <Suspense fallback={<div role="status" className="p-6 text-sm text-slate-500">Loading…</div>}><LoginPageContent {...props} /></Suspense>;
 }
