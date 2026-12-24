@@ -1,5 +1,7 @@
 "use client";
 
+import RzpLogo from "@/components/branding/rzp-logo";
+
 import { useMemo, useState } from "react";
 import ProjectSearch from "./project-search";
 import {
@@ -393,6 +395,7 @@ export default function ReportsWorkspace({
       </section>
 
       <div className="print-only mb-5 hidden">
+        <RzpLogo className="mb-2 h-16 w-auto" />
         <h1 className="text-2xl font-bold">Rajshahi Zila Parishad</h1>
         <p className="mt-1">CivicCore — Development Projects & Monitoring</p>
         <p className="mt-1 text-sm">

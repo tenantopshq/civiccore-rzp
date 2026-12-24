@@ -1,3 +1,4 @@
+import RzpLogo from "@/components/branding/rzp-logo";
 import Link from "next/link";
 import PrintProjectButton from "@/components/reports/print-project-button";
 import { notFound } from "next/navigation";
@@ -41,6 +42,7 @@ export default async function ProjectDetailPage({
       <PrintProjectButton />
       </div>
       <div className="print-only hidden text-center border-b border-slate-400 pb-4">
+        <RzpLogo className="mx-auto mb-2 h-20 w-auto" />
         <h1 className="text-2xl font-bold">রাজশাহী জেলা পরিষদ</h1>
         <p className="font-bold">Rajshahi Zila Parishad</p>
         <p>Development Project Report · প্রকল্পের বিস্তারিত প্রতিবেদন</p>

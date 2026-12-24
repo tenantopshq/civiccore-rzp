@@ -1,3 +1,4 @@
+import RzpLogo from "@/components/branding/rzp-logo";
 import { submitApplication } from "./actions";
 
 export default async function ApplyPage({
@@ -11,10 +12,13 @@ export default async function ApplyPage({
     <main className="min-h-screen bg-slate-100 px-4 py-10">
       <div className="mx-auto max-w-4xl">
         <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-          <header className="bg-[#082B55] px-7 py-7 text-white">
-            <h1 className="text-3xl font-bold">CivicCore</h1>
-            <p className="mt-1 text-blue-100">রাজশাহী জেলা পরিষদ · Rajshahi Zila Parishad</p>
-            <p className="mt-2 text-sm text-blue-200">প্রকল্প/অনুদান আবেদন · Project / Aid Application</p>
+          <header className="flex flex-col items-start gap-4 bg-[#082B55] px-7 py-7 text-white sm:flex-row sm:items-center">
+            <RzpLogo className="h-24 w-auto rounded-xl bg-white p-1" />
+            <div>
+              <h1 className="text-3xl font-bold">CivicCore</h1>
+              <p className="mt-1 text-blue-100">রাজশাহী জেলা পরিষদ · Rajshahi Zila Parishad</p>
+              <p className="mt-2 text-sm text-blue-200">প্রকল্প/অনুদান আবেদন · Project / Aid Application</p>
+            </div>
           </header>
 
           {params.submitted ? (

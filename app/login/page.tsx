@@ -1,3 +1,4 @@
+import RzpLogo from "@/components/branding/rzp-logo";
 import { login } from "./actions";
 
 export default async function LoginPage({
@@ -10,7 +11,8 @@ export default async function LoginPage({
   return (
     <main className="min-h-screen bg-slate-100 flex items-center justify-center px-4">
       <section className="w-full max-w-md overflow-hidden rounded-3xl bg-white shadow-xl">
-        <div className="bg-[#082B55] px-8 py-8 text-white">
+        <div className="flex flex-col items-center bg-[#082B55] px-8 py-8 text-center text-white">
+          <RzpLogo className="mb-4 h-24 w-auto rounded-xl bg-white p-1" />
           <div className="text-3xl font-bold tracking-tight">CivicCore</div>
           <div className="mt-2 text-blue-100">Rajshahi Zila Parishad</div>
           <div className="mt-1 text-sm text-blue-200">
