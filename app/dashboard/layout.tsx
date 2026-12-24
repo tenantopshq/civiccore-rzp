@@ -1,10 +1,11 @@
+import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import Sidebar from "@/components/admin/sidebar";
 import Header from "@/components/admin/header";
 import { LanguageProvider } from "@/components/admin/language-provider";
 
-export default async function DashboardLayout({
+async function DashboardLayoutContent({
   children,
 }: {
   children: React.ReactNode;
@@ -42,4 +43,8 @@ export default async function DashboardLayout({
       </div>
     </LanguageProvider>
   );
+}
+
+export default function DashboardLayout(props: Parameters<typeof DashboardLayoutContent>[0] ) {
+  return <Suspense fallback={<div role="status" className="p-6 text-sm text-slate-500">Loading…</div>}><DashboardLayoutContent {...props} /></Suspense>;
 }
